@@ -1,0 +1,39 @@
+name: Build rustyfiles Windows EXE
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout audited source
+        uses: actions/checkout@v4  # pin to a commit SHA
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.83.0  # pin version; SHA-pin the action too
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Build release binary
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc -p rf-app
+
+      - name: Stage compiled executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item target\x86_64-pc-windows-msvc\release\rf-app.exe dist\   # adjust name
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4  # pin to a commit SHA
+        with:
+          name: rustyfiles-windows-x64
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
