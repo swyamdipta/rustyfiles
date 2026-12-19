@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@1.83.0  # pin version; SHA-pin the action too
+        uses: dtolnay/rust-toolchain@stable  # or pin >= 1.85.0; SHA-pin the action too
         with:
           targets: x86_64-pc-windows-msvc
 
@@ -28,12 +28,12 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist
-          Copy-Item target\x86_64-pc-windows-msvc\release\rf-app.exe dist\   # adjust name
+          Copy-Item target\x86_64-pc-windows-msvc\release\rf-app.exe dist\
 
       - name: Upload Windows EXE artifact
         uses: actions/upload-artifact@v4  # pin to a commit SHA
         with:
           name: rustyfiles-windows-x64
-          path: dist/*.exe
+          path: dist/rf-app.exe
           if-no-files-found: error
           retention-days: 30
